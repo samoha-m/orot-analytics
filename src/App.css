@@ -235,14 +235,14 @@ input::placeholder {
   border-radius: 999px;
   background: linear-gradient(90deg, #38bdf8 0%, #7dd3fc 100%);
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
-  transform-origin: left center;
+  transform-origin: right center;
   animation-name: flashcardDotDrain;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
 
 [dir="rtl"] .flashcard-dot-fill {
-  transform-origin: right center;
+  transform-origin: left center;
 }
 
 /* Show compact flashcard deck inside ControlSidebar ONLY on mobile */

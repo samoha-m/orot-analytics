@@ -10,23 +10,30 @@ function DiscoveryFlashcardDeck({ lang = 'he', onRunExample, compact = false }) 
   const touchStartXRef = useRef(null);
   const didSwipeRef = useRef(false);
   const remainingMsRef = useRef(FLASHCARD_SWAP_MS);
-  const lastStartRef = useRef(null);
+  const prevSlideSigRef = useRef('0-0');
 
   const flashcards = useMemo(() => getDiscoveryFlashcards(lang), [lang]);
 
   const goToSlide = useCallback((nextIndex) => {
     remainingMsRef.current = FLASHCARD_SWAP_MS;
-    lastStartRef.current = isPaused ? null : Date.now();
     setActiveIndex(nextIndex);
     setCycleId((prev) => prev + 1);
-  }, [isPaused]);
+  }, []);
 
-  // Sync auto-swap timer with the draining progress bar (supports true pause/resume)
+  // Sync auto-swap timer with the draining progress bar (supports true pause/resume without double-advancing)
   useEffect(() => {
+    const slideSig = `${activeIndex}-${cycleId}`;
+    if (prevSlideSigRef.current !== slideSig) {
+      remainingMsRef.current = FLASHCARD_SWAP_MS;
+      prevSlideSigRef.current = slideSig;
+    }
+
     if (isPaused || flashcards.length <= 1) return;
 
-    lastStartRef.current = Date.now();
+    let fired = false;
+    const startedAt = Date.now();
     const timer = setTimeout(() => {
+      fired = true;
       remainingMsRef.current = FLASHCARD_SWAP_MS;
       setActiveIndex((prev) => (prev + 1) % flashcards.length);
       setCycleId((prev) => prev + 1);
@@ -34,10 +41,9 @@ function DiscoveryFlashcardDeck({ lang = 'he', onRunExample, compact = false }) 
 
     return () => {
       clearTimeout(timer);
-      if (lastStartRef.current !== null) {
-        const elapsed = Date.now() - lastStartRef.current;
-        remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
-        lastStartRef.current = null;
+      if (!fired) {
+        const elapsed = Date.now() - startedAt;
+        remainingMsRef.current = Math.max(50, remainingMsRef.current - elapsed);
       }
     };
   }, [isPaused, flashcards.length, activeIndex, cycleId]);
@@ -264,6 +270,7 @@ function DiscoveryFlashcardDeck({ lang = 'he', onRunExample, compact = false }) 
                     key={`${activeIndex}-${cycleId}`}
                     className="flashcard-dot-fill"
                     style={{
+                      transformOrigin: isRTL ? 'left center' : 'right center',
                       animationDuration: `${FLASHCARD_SWAP_MS}ms`,
                       animationPlayState: isPaused ? 'paused' : 'running'
                     }}
