@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
+
+const CONTACT_EMAIL = 'OrotBibleAnalyticsEngine@gmail.com';
 
 function InfoModal({ isOpen, onClose, t, lang }) {
+  const [copied, setCopied] = useState(false);
+
   if (!isOpen) return null;
 
   const isRTL = lang === 'he' || lang === 'fa';
@@ -13,6 +17,46 @@ function InfoModal({ isOpen, onClose, t, lang }) {
     { title: t('gematria'), desc: t('infoGematriaDesc'), badgeColor: '#fde68a', badgeBg: 'rgba(251, 191, 36, 0.14)', border: 'rgba(251, 191, 36, 0.35)' },
     { title: t('els'), desc: t('infoElsDesc'), badgeColor: '#c4b5fd', badgeBg: 'rgba(167, 139, 250, 0.14)', border: 'rgba(167, 139, 250, 0.35)' }
   ];
+
+  const contactTitle =
+    t('infoContactTitle') !== 'infoContactTitle'
+      ? t('infoContactTitle')
+      : lang === 'he'
+      ? 'הערות ורעיונות חדשים'
+      : lang === 'fa'
+      ? 'نظرات و ایده‌های جدید'
+      : 'Comments & New Ideas';
+
+  const contactDesc =
+    t('infoContactDesc') !== 'infoContactDesc'
+      ? t('infoContactDesc')
+      : lang === 'he'
+      ? 'נשמח לשמוע הערות, הצעות לשיפור ורעיונות חדשים:'
+      : lang === 'fa'
+      ? 'خوشحال می‌شویم نظرات، پیشنهادها و ایده‌های جدید شما را دریافت کنیم:'
+      : 'Have comments, feedback, or new ideas? Reach out to us:';
+
+  const copyLabel = copied
+    ? lang === 'he'
+      ? 'הועתק'
+      : lang === 'fa'
+      ? 'کپی شد'
+      : 'Copied'
+    : lang === 'he'
+    ? 'העתק'
+    : lang === 'fa'
+    ? 'کپی'
+    : 'Copy';
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <div
@@ -171,10 +215,104 @@ function InfoModal({ isOpen, onClose, t, lang }) {
             color: '#fde68a',
             fontSize: '13px',
             lineHeight: '1.55',
-            fontWeight: '500'
+            fontWeight: '500',
+            marginBottom: '14px'
           }}
         >
           {t('infoTip')}
+        </div>
+
+        {/* Contact & Ideas Card */}
+        <div
+          style={{
+            padding: '13px 14px',
+            borderRadius: '12px',
+            backgroundColor: '#090e1a',
+            border: '1px solid rgba(56, 189, 248, 0.3)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '9px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span
+              style={{
+                width: '24px',
+                height: '24px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(56, 189, 248, 0.14)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                color: '#38bdf8',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </span>
+            <span style={{ fontSize: '13px', fontWeight: '700', color: '#f1f5f9' }}>
+              {contactTitle}
+            </span>
+          </div>
+
+          <p style={{ margin: 0, fontSize: '12.5px', lineHeight: '1.5', color: '#94a3b8' }}>
+            {contactDesc}
+          </p>
+
+          <div
+            dir="ltr"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              flexWrap: 'wrap',
+              padding: '8px 11px',
+              borderRadius: '8px',
+              backgroundColor: 'rgba(15, 23, 42, 0.9)',
+              border: '1px solid rgba(51, 65, 85, 0.75)'
+            }}
+          >
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              style={{
+                color: '#7dd3fc',
+                fontSize: '13px',
+                fontWeight: '600',
+                textDecoration: 'none',
+                wordBreak: 'break-all'
+              }}
+            >
+              {CONTACT_EMAIL}
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              style={{
+                padding: '4px 10px',
+                borderRadius: '6px',
+                border: copied
+                  ? '1px solid rgba(52, 211, 153, 0.5)'
+                  : '1px solid rgba(56, 189, 248, 0.4)',
+                backgroundColor: copied
+                  ? 'rgba(52, 211, 153, 0.14)'
+                  : 'rgba(56, 189, 248, 0.12)',
+                color: copied ? '#6ee7b7' : '#7dd3fc',
+                fontSize: '11.5px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                flexShrink: 0,
+                transition: 'all 0.15s ease'
+              }}
+            >
+              {copyLabel}
+            </button>
+          </div>
         </div>
       </div>
     </div>
