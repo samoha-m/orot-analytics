@@ -1,24 +1,46 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { getDiscoveryFlashcards, FLASHCARD_SWAP_MS } from '../data/flashcards';
 
 function DiscoveryFlashcardDeck({ lang = 'he', onRunExample, compact = false }) {
   const isRTL = lang === 'he' || lang === 'fa';
   const [activeIndex, setActiveIndex] = useState(0);
+  const [cycleId, setCycleId] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   const touchStartXRef = useRef(null);
   const didSwipeRef = useRef(false);
+  const remainingMsRef = useRef(FLASHCARD_SWAP_MS);
+  const lastStartRef = useRef(null);
 
   const flashcards = useMemo(() => getDiscoveryFlashcards(lang), [lang]);
 
-  // Swap automatically every 6 seconds on both web and mobile
+  const goToSlide = useCallback((nextIndex) => {
+    remainingMsRef.current = FLASHCARD_SWAP_MS;
+    lastStartRef.current = isPaused ? null : Date.now();
+    setActiveIndex(nextIndex);
+    setCycleId((prev) => prev + 1);
+  }, [isPaused]);
+
+  // Sync auto-swap timer with the draining progress bar (supports true pause/resume)
   useEffect(() => {
     if (isPaused || flashcards.length <= 1) return;
-    const timer = setInterval(() => {
+
+    lastStartRef.current = Date.now();
+    const timer = setTimeout(() => {
+      remainingMsRef.current = FLASHCARD_SWAP_MS;
       setActiveIndex((prev) => (prev + 1) % flashcards.length);
-    }, FLASHCARD_SWAP_MS);
-    return () => clearInterval(timer);
-  }, [isPaused, flashcards.length, activeIndex]);
+      setCycleId((prev) => prev + 1);
+    }, remainingMsRef.current);
+
+    return () => {
+      clearTimeout(timer);
+      if (lastStartRef.current !== null) {
+        const elapsed = Date.now() - lastStartRef.current;
+        remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
+        lastStartRef.current = null;
+      }
+    };
+  }, [isPaused, flashcards.length, activeIndex, cycleId]);
 
   const currentCard = flashcards[activeIndex] || flashcards[0];
 
@@ -62,11 +84,10 @@ function DiscoveryFlashcardDeck({ lang = 'he', onRunExample, compact = false }) 
       if (Math.abs(diff) > 36) {
         didSwipeRef.current = true;
         const goNext = isRTL ? diff > 0 : diff < 0;
-        setActiveIndex((prev) =>
-          goNext
-            ? (prev + 1) % flashcards.length
-            : (prev - 1 + flashcards.length) % flashcards.length
-        );
+        const nextIdx = goNext
+          ? (activeIndex + 1) % flashcards.length
+          : (activeIndex - 1 + flashcards.length) % flashcards.length;
+        goToSlide(nextIdx);
       }
     }
     touchStartXRef.current = null;
@@ -203,7 +224,7 @@ function DiscoveryFlashcardDeck({ lang = 'he', onRunExample, compact = false }) 
         </div>
       </div>
 
-      {/* 15 Interactive Dots with Luminous Active Enhancement */}
+      {/* 15 Interactive Dots with Draining Active Capsule */}
       <div
         role="tablist"
         aria-label="Flashcard examples"
@@ -225,7 +246,7 @@ function DiscoveryFlashcardDeck({ lang = 'he', onRunExample, compact = false }) 
               role="tab"
               aria-selected={isActive}
               aria-label={`${idx + 1}: ${card.tag}`}
-              onClick={() => setActiveIndex(idx)}
+              onClick={() => goToSlide(idx)}
               className="flashcard-dot-btn"
               style={{
                 padding: compact ? '6px 1.5px' : '6px 2px',
@@ -237,7 +258,18 @@ function DiscoveryFlashcardDeck({ lang = 'he', onRunExample, compact = false }) 
                 justifyContent: 'center'
               }}
             >
-              <span className={`flashcard-dot ${isActive ? 'active' : ''}`} />
+              <span className={`flashcard-dot ${isActive ? 'active' : ''}`}>
+                {isActive && (
+                  <span
+                    key={`${activeIndex}-${cycleId}`}
+                    className="flashcard-dot-fill"
+                    style={{
+                      animationDuration: `${FLASHCARD_SWAP_MS}ms`,
+                      animationPlayState: isPaused ? 'paused' : 'running'
+                    }}
+                  />
+                )}
+              </span>
             </button>
           );
         })}
