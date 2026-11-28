@@ -10,7 +10,6 @@ import ControlSidebar from './components/ControlSidebar';
 import ELSFeedView from './components/ELSFeedView';
 import ScopeSelectorOverlay from './components/ScopeSelectorOverlay';
 import InfoModal from './components/InfoModal';
-import LChaimModal from './components/LChaimModal';
 import EmptyStateDashboard from './components/EmptyStateDashboard';
 import HebrewMatrixLoader from './components/HebrewMatrixLoader';
 import { useAndroidBackExit } from './hooks/useAndroidBackExit';
@@ -25,7 +24,6 @@ function App() {
   const [lang, setLang] = useState('he');
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
-  const [isLChaimOpen, setIsLChaimOpen] = useState(false);
   const t = (key) => (translations[lang] && translations[lang][key]) || key;
   const isRTL = lang === 'he' || lang === 'fa';
 
@@ -103,7 +101,6 @@ function App() {
     setAppError(null);
     setIsScopeOpen(false);
     setIsInfoOpen(false);
-    setIsLChaimOpen(false);
     setIsLangMenuOpen(false);
     setIsElsMode(false);
     setSearchMode('exact');
@@ -418,42 +415,8 @@ function App() {
           <img src={logoIcon} alt="Orot Logo" className="top-navbar-logo" />
         </div>
 
-        {/* Right Controls: Pour a L'Chaim (Icon) + Info (i) Button + Single-Flag Language Switcher */}
+        {/* Right Controls: Info (i) Button + Single-Flag Language Switcher */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            type="button"
-            onClick={() => setIsLChaimOpen(true)}
-            aria-label={t('lchaimBtn') || "Pour a L'Chaim"}
-            title={t('lchaimBtn') || "Pour a L'Chaim"}
-            className="hover-lift"
-            style={{
-              width: '34px',
-              height: '34px',
-              padding: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: isLChaimOpen
-                ? 'rgba(251, 191, 36, 0.22)'
-                : 'rgba(251, 191, 36, 0.1)',
-              border: isLChaimOpen
-                ? '1px solid rgba(251, 191, 36, 0.8)'
-                : '1px solid rgba(251, 191, 36, 0.45)',
-              borderRadius: '999px',
-              color: '#fbbf24',
-              boxShadow: isLChaimOpen
-                ? '0 0 14px rgba(251, 191, 36, 0.35)'
-                : '0 0 12px -3px rgba(251, 191, 36, 0.24)',
-              cursor: 'pointer'
-            }}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M8 22h8" />
-              <path d="M12 15v7" />
-              <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z" />
-            </svg>
-          </button>
-
           <button
             type="button"
             onClick={() => setIsInfoOpen(true)}
@@ -669,13 +632,6 @@ function App() {
           isOpen={isInfoOpen}
           onClose={() => setIsInfoOpen(false)}
           t={t}
-          lang={lang}
-        />
-
-        {/* Pour a L'Chaim Support Modal */}
-        <LChaimModal
-          isOpen={isLChaimOpen}
-          onClose={() => setIsLChaimOpen(false)}
           lang={lang}
         />
 
