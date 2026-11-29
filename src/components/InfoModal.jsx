@@ -66,7 +66,8 @@ function InfoModal({ isOpen, onClose, t, lang }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '14px'
+        padding: '14px',
+        fontFamily: 'inherit'
       }}
     >
       <div
@@ -82,7 +83,8 @@ function InfoModal({ isOpen, onClose, t, lang }) {
           backgroundColor: '#0d1424',
           borderRadius: '16px',
           border: '1px solid rgba(56, 189, 248, 0.35)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.75)'
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.75)',
+          fontFamily: 'inherit'
         }}
       >
         {/* Pinned Header */}
@@ -122,13 +124,14 @@ function InfoModal({ isOpen, onClose, t, lang }) {
                 margin: 0,
                 fontSize: '18px',
                 fontWeight: '700',
-                lineHeight: '1.3',
-                color: '#f1f5f9'
+                lineHeight: 1.2,
+                color: '#e2e8f0',
+                fontFamily: 'inherit'
               }}
             >
               {isHe ? (
                 <>
-                  אודות <strong style={{ fontWeight: '800', color: '#ffffff' }}>אורות</strong>
+                  אודות <span style={{ color: '#ffffff' }}>אורות</span>
                 </>
               ) : (
                 t('infoTitle')
@@ -150,7 +153,8 @@ function InfoModal({ isOpen, onClose, t, lang }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer'
+              cursor: 'pointer',
+              fontFamily: 'inherit'
             }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -173,7 +177,7 @@ function InfoModal({ isOpen, onClose, t, lang }) {
           <p style={{ margin: '0 0 14px 0', fontSize: '13.5px', lineHeight: '1.6', color: '#cbd5e1' }}>
             {isHe ? (
               <>
-                <strong style={{ fontWeight: '800', color: '#ffffff' }}>אורות</strong> הוא מנוע מחקר וניתוח לטקסט המקראי, המשלב השוואת מונחים, חקר שורשים, ראשי וסופי תיבות, גימטריה ודילוגי אותיות.
+                <strong style={{ fontWeight: '700', color: '#ffffff' }}>אורות</strong> הוא מנוע מחקר וניתוח לטקסט המקראי, המשלב השוואת מונחים, חקר שורשים, ראשי וסופי תיבות, גימטריה ודילוגי אותיות.
               </>
             ) : (
               t('infoIntro')
@@ -246,7 +250,7 @@ function InfoModal({ isOpen, onClose, t, lang }) {
           >
             {isHe ? (
               <>
-                טיפ: לחצו על כל עמודה בגרף לצפייה בפסוקים המלאים למטה, או על סמל <strong style={{ fontWeight: '800', color: '#ffffff' }}>אורות</strong> לחזרה למסך הפתיחה.
+                טיפ: לחצו על כל עמודה בגרף לצפייה בפסוקים המלאים למטה, או על סמל <strong style={{ fontWeight: '700', color: '#ffffff' }}>אורות</strong> לחזרה למסך הפתיחה.
               </>
             ) : (
               t('infoTip')
@@ -338,6 +342,7 @@ function InfoModal({ isOpen, onClose, t, lang }) {
                 color: copied ? '#6ee7b7' : '#7dd3fc',
                 fontSize: '11.5px',
                 fontWeight: '700',
+                fontFamily: 'inherit',
                 cursor: 'pointer',
                 flexShrink: 0,
                 transition: 'all 0.15s ease'
