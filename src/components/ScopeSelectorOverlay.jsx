@@ -1,16 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { booksList, numberToHebrew } from '../data/constants';
 
-function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
+function ScopeSelectorOverlay({
+  isOpen,
+  onClose,
+  ranges,
+  setRanges,
+  searchTerm = '',
+  onRunSearch,
+  t,
+  lang
+}) {
   const isRTL = lang === 'he' || lang === 'fa';
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [visible, setVisible] = useState(false);
-  const [focusedBookId, setFocusedBookId] = useState(() => ranges[0]?.bookId || booksList[0]?.id || '01');
+  const [focusedBookId, setFocusedBookId] = useState(
+    () => ranges[0]?.bookId || booksList[0]?.id || '01'
+  );
 
   useEffect(() => {
     if (isOpen) {
       setShouldRender(true);
-      if (ranges.length > 0 && !ranges.some(r => r.bookId === focusedBookId)) {
+      if (ranges.length > 0 && !ranges.some((r) => r.bookId === focusedBookId)) {
         setFocusedBookId(ranges[0].bookId);
       }
       const raf = requestAnimationFrame(() => setVisible(true));
@@ -32,7 +43,9 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
 
   const sortRangesCanonical = (list) => {
     const orderMap = new Map(booksList.map((b, idx) => [b.id, idx]));
-    return [...list].sort((a, b) => (orderMap.get(a.bookId) ?? 0) - (orderMap.get(b.bookId) ?? 0));
+    return [...list].sort(
+      (a, b) => (orderMap.get(a.bookId) ?? 0) - (orderMap.get(b.bookId) ?? 0)
+    );
   };
 
   const handleSelectAllBooks = () => {
@@ -51,21 +64,35 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
 
   const toggleWholeBook = (book) => {
     setFocusedBookId(book.id);
-    const existing = ranges.find(r => r.bookId === book.id);
+    const existing = ranges.find((r) => r.bookId === book.id);
     if (existing && existing.selectedChapters.length === book.maxCh) {
-      setRanges(ranges.filter(r => r.bookId !== book.id));
+      setRanges(ranges.filter((r) => r.bookId !== book.id));
     } else {
       const fullChapters = Array.from({ length: book.maxCh }, (_, i) => i + 1);
       if (existing) {
-        setRanges(ranges.map(r => (r.bookId === book.id ? { ...r, selectedChapters: fullChapters } : r)));
+        setRanges(
+          ranges.map((r) =>
+            r.bookId === book.id ? { ...r, selectedChapters: fullChapters } : r
+          )
+        );
       } else {
-        setRanges(sortRangesCanonical([...ranges, { id: `${book.id}-${Date.now()}`, bookId: book.id, selectedChapters: fullChapters, isExpanded: false }]));
+        setRanges(
+          sortRangesCanonical([
+            ...ranges,
+            {
+              id: `${book.id}-${Date.now()}`,
+              bookId: book.id,
+              selectedChapters: fullChapters,
+              isExpanded: false
+            }
+          ])
+        );
       }
     }
   };
 
   const handleBookChaptersAction = (book, action, singleCh = null) => {
-    const existing = ranges.find(r => r.bookId === book.id);
+    const existing = ranges.find((r) => r.bookId === book.id);
     let nextChapters = existing ? [...existing.selectedChapters] : [];
 
     if (action === 'all') {
@@ -74,39 +101,139 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
       nextChapters = [];
     } else if (action === 'toggle' && singleCh !== null) {
       if (nextChapters.includes(singleCh)) {
-        nextChapters = nextChapters.filter(c => c !== singleCh);
+        nextChapters = nextChapters.filter((c) => c !== singleCh);
       } else {
         nextChapters = [...nextChapters, singleCh].sort((a, b) => a - b);
       }
     }
 
     if (nextChapters.length === 0) {
-      setRanges(ranges.filter(r => r.bookId !== book.id));
+      setRanges(ranges.filter((r) => r.bookId !== book.id));
     } else if (existing) {
-      setRanges(ranges.map(r => (r.bookId === book.id ? { ...r, selectedChapters: nextChapters } : r)));
+      setRanges(
+        ranges.map((r) =>
+          r.bookId === book.id ? { ...r, selectedChapters: nextChapters } : r
+        )
+      );
     } else {
-      setRanges(sortRangesCanonical([...ranges, { id: `${book.id}-${Date.now()}`, bookId: book.id, selectedChapters: nextChapters, isExpanded: false }]));
+      setRanges(
+        sortRangesCanonical([
+          ...ranges,
+          {
+            id: `${book.id}-${Date.now()}`,
+            bookId: book.id,
+            selectedChapters: nextChapters,
+            isExpanded: false
+          }
+        ])
+      );
     }
   };
 
-  const focusedBook = booksList.find(b => b.id === focusedBookId) || booksList[0];
-  const focusedRange = ranges.find(r => r.bookId === focusedBook.id);
+  const focusedBook = booksList.find((b) => b.id === focusedBookId) || booksList[0];
+  const focusedRange = ranges.find((r) => r.bookId === focusedBook.id);
   const focusedSelectedChapters = focusedRange ? focusedRange.selectedChapters : [];
 
-  const totalSelectedBooks = ranges.filter(r => r.selectedChapters.length > 0).length;
-  const totalSelectedChapters = ranges.reduce((sum, r) => sum + r.selectedChapters.length, 0);
+  const activeRanges = ranges.filter((r) => r.selectedChapters.length > 0);
+  const totalSelectedBooks = activeRanges.length;
+  const totalSelectedChapters = activeRanges.reduce(
+    (sum, r) => sum + r.selectedChapters.length,
+    0
+  );
+  const hasSearchTerm = searchTerm.trim().length > 0;
 
   const renderBadgeSummary = () => {
     if (totalSelectedBooks === 0) {
-      return t('noBooksSelected') !== 'noBooksSelected' ? t('noBooksSelected') : 'No books selected';
+      return lang === 'he'
+        ? 'לא נבחרו ספרים'
+        : lang === 'fa'
+        ? 'کتابی انتخاب نشده'
+        : 'No books selected';
+    }
+    if (totalSelectedBooks === 1) {
+      const singleBook = booksList.find((b) => b.id === activeRanges[0].bookId);
+      const bookName = singleBook ? getBookTitle(singleBook) : '';
+      return lang === 'he'
+        ? `${bookName} · ${totalSelectedChapters} פרקים`
+        : lang === 'fa'
+        ? `${bookName} · ${totalSelectedChapters} فصل`
+        : `${bookName} · ${totalSelectedChapters} Chs`;
     }
     if (totalSelectedBooks === booksList.length) {
       const fn = t('allBooksSummary');
-      return typeof fn === 'function' ? fn(totalSelectedBooks, totalSelectedChapters) : `All Books (${totalSelectedBooks}) · ${totalSelectedChapters} Chs`;
+      return typeof fn === 'function'
+        ? fn(totalSelectedBooks, totalSelectedChapters)
+        : `All Books (${totalSelectedBooks}) · ${totalSelectedChapters} Chs`;
     }
     const fn = t('multiBooksSummary');
-    return typeof fn === 'function' ? fn(totalSelectedBooks, totalSelectedChapters) : `${totalSelectedBooks} Books · ${totalSelectedChapters} Chs`;
+    return typeof fn === 'function'
+      ? fn(totalSelectedBooks, totalSelectedChapters)
+      : `${totalSelectedBooks} Books · ${totalSelectedChapters} Chs`;
   };
+
+  const renderFooterStatusText = () => {
+    if (totalSelectedChapters === 0) {
+      return lang === 'he'
+        ? 'לא נבחרו פרקים לבדיקה'
+        : lang === 'fa'
+        ? 'هیچ فصلی انتخاب نشده است'
+        : 'No chapters selected';
+    }
+    if (totalSelectedBooks === 1) {
+      const singleBook = booksList.find((b) => b.id === activeRanges[0].bookId);
+      const bookName = singleBook ? getBookTitle(singleBook) : '';
+      return lang === 'he'
+        ? `נבחרו ${totalSelectedChapters} פרקים · ${bookName}`
+        : lang === 'fa'
+        ? `${totalSelectedChapters} فصل انتخاب شد · ${bookName}`
+        : `Selected ${totalSelectedChapters} chapters · ${bookName}`;
+    }
+    return lang === 'he'
+      ? `נבחרו ${totalSelectedChapters} פרקים ב-${totalSelectedBooks} ספרים`
+      : lang === 'fa'
+      ? `${totalSelectedChapters} فصل در ${totalSelectedBooks} کتاب انتخاب شد`
+      : `Selected ${totalSelectedChapters} chapters across ${totalSelectedBooks} books`;
+  };
+
+  const getPrimaryCtaLabel = () => {
+    if (totalSelectedChapters === 0) {
+      return lang === 'he'
+        ? 'בחר לפחות פרק אחד'
+        : lang === 'fa'
+        ? 'حداقل یک فصل انتخاب کنید'
+        : 'Select at least 1 chapter';
+    }
+    if (hasSearchTerm) {
+      return lang === 'he'
+        ? `התחל בדיקה (${totalSelectedChapters} פרקים)`
+        : lang === 'fa'
+        ? `اجرای تحلیل (${totalSelectedChapters} فصل)`
+        : `Run Analysis (${totalSelectedChapters} Chs)`;
+    }
+    return lang === 'he'
+      ? `אישור בחירה (${totalSelectedChapters} פרקים)`
+      : lang === 'fa'
+      ? `تأیید انتخاب (${totalSelectedChapters} فصل)`
+      : `Confirm Selection (${totalSelectedChapters} Chs)`;
+  };
+
+  const handlePrimaryCta = () => {
+    if (totalSelectedChapters === 0) return;
+    if (hasSearchTerm && typeof onRunSearch === 'function') {
+      onRunSearch();
+    } else {
+      onClose();
+      setTimeout(() => {
+        const inputEl = document.querySelector('.control-sidebar input[type="text"]');
+        if (inputEl instanceof HTMLElement) {
+          inputEl.focus();
+        }
+      }, 60);
+    }
+  };
+
+  const isAllFocusedSelected =
+    focusedSelectedChapters.length === focusedBook.maxCh && focusedBook.maxCh > 0;
 
   return (
     <div
@@ -117,7 +244,7 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
         position: 'absolute',
         inset: 0,
         zIndex: 40,
-        backgroundColor: visible ? 'rgba(4, 7, 15, 0.76)' : 'rgba(4, 7, 15, 0)',
+        backgroundColor: visible ? 'rgba(4, 7, 15, 0.78)' : 'rgba(4, 7, 15, 0)',
         backdropFilter: visible ? 'blur(6px)' : 'none',
         display: 'flex',
         alignItems: 'stretch',
@@ -157,7 +284,7 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
           overflow: hidden;
         }
         .scope-books-pane {
-          width: 260px;
+          width: 268px;
           flex-shrink: 0;
           overflow-y: auto;
           background: #090e1a;
@@ -185,8 +312,16 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
             width: 100%;
           }
           .scope-header-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             width: 100%;
-            justify-content: flex-start;
+            gap: 8px;
+          }
+          .scope-header-actions .scope-bulk-btn {
+            width: 100%;
+            justify-content: center;
+            padding: 8px 10px !important;
+            font-size: 12.5px !important;
           }
           .scope-header-actions .scope-top-done-btn {
             display: none !important;
@@ -196,19 +331,25 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
           }
           .scope-books-pane {
             width: 100%;
-            max-height: 38%;
+            max-height: 35%;
             border-bottom: 1px solid rgba(51, 65, 85, 0.85);
           }
           .scope-chapters-pane {
             padding: 14px 14px 20px 14px;
           }
+          .scope-chapters-pane .chapter-grid {
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 7px;
+          }
           .scope-mobile-footer {
             display: flex;
+            flex-direction: column;
+            gap: 9px;
             flex-shrink: 0;
-            padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) 14px;
-            background: linear-gradient(180deg, rgba(12, 18, 32, 0.96) 0%, #080c16 100%);
-            border-top: 1px solid rgba(56, 189, 248, 0.4);
-            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+            padding: 11px 14px calc(12px + env(safe-area-inset-bottom, 0px)) 14px;
+            background: linear-gradient(180deg, rgba(12, 18, 32, 0.98) 0%, #070b14 100%);
+            border-top: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.65);
             z-index: 10;
           }
         }
@@ -220,50 +361,71 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
           width: '100%',
           maxWidth: '920px',
           backgroundColor: '#0d1424',
-          borderRadius: '16px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.75)',
+          borderRadius: '18px',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.78)',
           border: '1px solid rgba(56, 189, 248, 0.35)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
           opacity: visible ? 1 : 0,
           transform: visible ? 'translateY(0) scale(1)' : 'translateY(14px) scale(0.985)',
-          transition: 'opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
+          transition:
+            'opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
         }}
       >
         {/* Top Action Bar */}
         <div className="scope-overlay-header">
           <div className="scope-header-title-row">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', color: '#f1f5f9', fontWeight: '700' }}>
-                {t('comparisonScopes') || 'Comparison Scopes'}
-              </h3>
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  padding: '3px 10px',
-                  borderRadius: '999px',
-                  backgroundColor: totalSelectedBooks > 0 ? 'rgba(56, 189, 248, 0.16)' : '#1e293b',
-                  color: totalSelectedBooks > 0 ? '#7dd3fc' : '#94a3b8',
-                  border: totalSelectedBooks > 0 ? '1px solid rgba(56, 189, 248, 0.45)' : '1px solid transparent'
-                }}
-              >
-                {renderBadgeSummary()}
-              </span>
-            </div>
+            <h3 style={{ margin: 0, fontSize: '17px', color: '#f1f5f9', fontWeight: '800' }}>
+              {t('comparisonScopes') || 'Comparison Scopes'}
+            </h3>
+
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '12px',
+                fontWeight: '700',
+                padding: '4px 11px',
+                borderRadius: '999px',
+                backgroundColor:
+                  totalSelectedBooks > 0 ? 'rgba(56, 189, 248, 0.14)' : '#1e293b',
+                color: totalSelectedBooks > 0 ? '#7dd3fc' : '#94a3b8',
+                border:
+                  totalSelectedBooks > 0
+                    ? '1px solid rgba(56, 189, 248, 0.45)'
+                    : '1px solid transparent'
+              }}
+            >
+              {totalSelectedBooks > 0 && (
+                <span
+                  style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    backgroundColor: '#38bdf8',
+                    boxShadow: '0 0 8px #38bdf8'
+                  }}
+                />
+              )}
+              <span>{renderBadgeSummary()}</span>
+            </span>
           </div>
 
           <div className="scope-header-actions">
             <button
               type="button"
               onClick={handleSelectAllBooks}
+              className="scope-bulk-btn"
               style={{
-                padding: '6px 12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '7px 13px',
                 fontSize: '12px',
-                fontWeight: '600',
-                borderRadius: '7px',
-                border: '1px solid rgba(56, 189, 248, 0.4)',
+                fontWeight: '700',
+                borderRadius: '10px',
+                border: '1px solid rgba(56, 189, 248, 0.45)',
                 backgroundColor: '#0f172a',
                 color: '#7dd3fc',
                 cursor: 'pointer'
@@ -274,11 +436,14 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
             <button
               type="button"
               onClick={handleClearAllBooks}
+              className="scope-bulk-btn"
               style={{
-                padding: '6px 12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '7px 13px',
                 fontSize: '12px',
-                fontWeight: '600',
-                borderRadius: '7px',
+                fontWeight: '700',
+                borderRadius: '10px',
                 border: '1px solid rgba(251, 113, 133, 0.4)',
                 backgroundColor: '#0f172a',
                 color: '#fda4af',
@@ -289,27 +454,43 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handlePrimaryCta}
+              disabled={totalSelectedChapters === 0}
               className="scope-top-done-btn"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '7px',
                 padding: '7px 18px',
                 fontSize: '13px',
                 fontWeight: '800',
-                borderRadius: '8px',
+                borderRadius: '10px',
                 border: '1px solid rgba(125, 211, 252, 0.8)',
-                background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)',
-                color: '#ffffff',
-                boxShadow: '0 0 16px rgba(56, 189, 248, 0.4)',
-                cursor: 'pointer'
+                background:
+                  totalSelectedChapters === 0
+                    ? '#1e293b'
+                    : 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)',
+                color: totalSelectedChapters === 0 ? '#64748b' : '#ffffff',
+                boxShadow:
+                  totalSelectedChapters === 0
+                    ? 'none'
+                    : '0 0 16px rgba(56, 189, 248, 0.4)',
+                cursor: totalSelectedChapters === 0 ? 'not-allowed' : 'pointer'
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-              <span>{t('done') || 'Done'}</span>
+              <span>{getPrimaryCtaLabel()}</span>
             </button>
           </div>
         </div>
@@ -324,7 +505,7 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
             }}
           >
             {booksList.map((book) => {
-              const rangeEntry = ranges.find(r => r.bookId === book.id);
+              const rangeEntry = ranges.find((r) => r.bookId === book.id);
               const selCount = rangeEntry ? rangeEntry.selectedChapters.length : 0;
               const isAll = selCount === book.maxCh;
               const isPartial = selCount > 0 && selCount < book.maxCh;
@@ -338,14 +519,23 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '9px 14px',
+                    padding: '10px 14px',
                     cursor: 'pointer',
-                    backgroundColor: isFocused ? 'rgba(56, 189, 248, 0.14)' : 'transparent',
+                    backgroundColor: isFocused
+                      ? 'rgba(56, 189, 248, 0.14)'
+                      : 'transparent',
                     borderBottom: '1px solid rgba(30, 41, 59, 0.7)',
                     transition: 'background-color 0.12s'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      minWidth: 0
+                    }}
+                  >
                     <input
                       type="checkbox"
                       checked={isAll}
@@ -354,13 +544,23 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
                       }}
                       onChange={() => toggleWholeBook(book)}
                       onClick={(e) => e.stopPropagation()}
-                      style={{ cursor: 'pointer', width: '15px', height: '15px', accentColor: '#38bdf8', flexShrink: 0 }}
+                      style={{
+                        cursor: 'pointer',
+                        width: '16px',
+                        height: '16px',
+                        accentColor: '#2563eb',
+                        flexShrink: 0
+                      }}
                     />
                     <span
                       style={{
-                        fontSize: '13px',
-                        fontWeight: isFocused || selCount > 0 ? '600' : '400',
-                        color: isFocused ? '#7dd3fc' : selCount > 0 ? '#f1f5f9' : '#94a3b8',
+                        fontSize: '13.5px',
+                        fontWeight: isFocused || selCount > 0 ? '700' : '500',
+                        color: isFocused
+                          ? '#7dd3fc'
+                          : selCount > 0
+                          ? '#f1f5f9'
+                          : '#94a3b8',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis'
@@ -374,10 +574,15 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
                     style={{
                       fontSize: '11px',
                       fontWeight: '700',
-                      padding: '2px 7px',
-                      borderRadius: '10px',
-                      backgroundColor: selCount > 0 ? 'rgba(56, 189, 248, 0.18)' : '#1e293b',
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      backgroundColor:
+                        selCount > 0 ? 'rgba(56, 189, 248, 0.18)' : '#162033',
                       color: selCount > 0 ? '#7dd3fc' : '#64748b',
+                      border:
+                        selCount > 0
+                          ? '1px solid rgba(56, 189, 248, 0.35)'
+                          : '1px solid transparent',
                       flexShrink: 0
                     }}
                   >
@@ -403,10 +608,16 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
               }}
             >
               <div>
-                <span style={{ fontSize: '16px', fontWeight: '700', color: '#7dd3fc' }}>
+                <span style={{ fontSize: '16px', fontWeight: '800', color: '#7dd3fc' }}>
                   {getBookTitle(focusedBook)}
                 </span>
-                <span style={{ fontSize: '13px', color: '#94a3b8', marginInlineStart: '8px' }}>
+                <span
+                  style={{
+                    fontSize: '13px',
+                    color: '#94a3b8',
+                    marginInlineStart: '8px'
+                  }}
+                >
                   ({focusedSelectedChapters.length}/{focusedBook.maxCh} {t('chapters')})
                 </span>
               </div>
@@ -416,13 +627,17 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
                   type="button"
                   onClick={() => handleBookChaptersAction(focusedBook, 'all')}
                   style={{
-                    padding: '4px 10px',
+                    padding: '5px 12px',
                     fontSize: '12px',
-                    fontWeight: '600',
-                    borderRadius: '6px',
-                    border: '1px solid rgba(56, 189, 248, 0.4)',
-                    backgroundColor: '#0f172a',
-                    color: '#7dd3fc',
+                    fontWeight: '700',
+                    borderRadius: '8px',
+                    border: isAllFocusedSelected
+                      ? '1px solid #38bdf8'
+                      : '1px solid rgba(56, 189, 248, 0.45)',
+                    background: isAllFocusedSelected
+                      ? 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)'
+                      : '#0f172a',
+                    color: isAllFocusedSelected ? '#ffffff' : '#7dd3fc',
                     cursor: 'pointer'
                   }}
                 >
@@ -432,10 +647,10 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
                   type="button"
                   onClick={() => handleBookChaptersAction(focusedBook, 'none')}
                   style={{
-                    padding: '4px 10px',
+                    padding: '5px 12px',
                     fontSize: '12px',
-                    fontWeight: '600',
-                    borderRadius: '6px',
+                    fontWeight: '700',
+                    borderRadius: '8px',
                     border: '1px solid rgba(51, 65, 85, 0.85)',
                     backgroundColor: '#0f172a',
                     color: '#94a3b8',
@@ -465,45 +680,127 @@ function ScopeSelectorOverlay({ isOpen, onClose, ranges, setRanges, t, lang }) {
           </div>
         </div>
 
-        {/* Sticky High-Visibility Mobile Bottom "Done" Footer */}
+        {/* Stitch-Inspired Sticky Mobile Bottom CTA Bar */}
         <div className="scope-mobile-footer">
-          <button
-            type="button"
-            onClick={onClose}
+          <div
             style={{
-              width: '100%',
-              height: '46px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: '7px',
+              fontSize: '12.5px',
+              fontWeight: '600',
+              color: totalSelectedChapters > 0 ? '#cbd5e1' : '#64748b'
+            }}
+          >
+            <span
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                backgroundColor: totalSelectedChapters > 0 ? '#34d399' : '#475569',
+                boxShadow: totalSelectedChapters > 0 ? '0 0 8px #34d399' : 'none',
+                flexShrink: 0
+              }}
+            />
+            <span>{renderFooterStatusText()}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handlePrimaryCta}
+            disabled={totalSelectedChapters === 0}
+            style={{
+              width: '100%',
+              height: '50px',
+              padding: '0 16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
               gap: '10px',
-              borderRadius: '12px',
-              border: '1.5px solid rgba(125, 211, 252, 0.9)',
-              background: 'linear-gradient(90deg, #2563eb 0%, #0284c7 50%, #0ea5e9 100%)',
-              color: '#ffffff',
+              borderRadius: '14px',
+              border:
+                totalSelectedChapters === 0
+                  ? '1px solid rgba(51, 65, 85, 0.8)'
+                  : '1.5px solid rgba(125, 211, 252, 0.9)',
+              background:
+                totalSelectedChapters === 0
+                  ? '#1e293b'
+                  : 'linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #0ea5e9 100%)',
+              color: totalSelectedChapters === 0 ? '#64748b' : '#ffffff',
               fontSize: '15px',
               fontWeight: '800',
               letterSpacing: '0.01em',
-              boxShadow: '0 0 24px rgba(56, 189, 248, 0.5), 0 6px 16px rgba(0, 0, 0, 0.45)',
-              cursor: 'pointer'
+              boxShadow:
+                totalSelectedChapters === 0
+                  ? 'none'
+                  : '0 0 26px rgba(56, 189, 248, 0.48), 0 6px 18px rgba(0, 0, 0, 0.45)',
+              cursor: totalSelectedChapters === 0 ? 'not-allowed' : 'pointer',
+              transition: 'all 0.16s ease'
             }}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            <span>{t('done') || 'Done'}</span>
+            {/* Start Checkmark Badge */}
             <span
               style={{
-                fontSize: '12px',
-                fontWeight: '700',
-                padding: '2px 9px',
+                width: '26px',
+                height: '26px',
                 borderRadius: '999px',
-                backgroundColor: 'rgba(7, 11, 20, 0.35)',
-                border: '1px solid rgba(255, 255, 255, 0.25)',
-                color: '#e0f2fe'
+                backgroundColor:
+                  totalSelectedChapters === 0
+                    ? 'rgba(15, 23, 42, 0.5)'
+                    : 'rgba(255, 255, 255, 0.18)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
               }}
             >
-              {renderBadgeSummary()}
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+
+            {/* Centered Action Text */}
+            <span style={{ flex: 1, textAlign: 'center' }}>{getPrimaryCtaLabel()}</span>
+
+            {/* End Directional Chevron */}
+            <span
+              style={{
+                width: '26px',
+                height: '26px',
+                borderRadius: '999px',
+                backgroundColor:
+                  totalSelectedChapters === 0
+                    ? 'rgba(15, 23, 42, 0.5)'
+                    : 'rgba(255, 255, 255, 0.18)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }}
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
             </span>
           </button>
         </div>

@@ -617,12 +617,14 @@ function App() {
           </div>
         )}
 
-        {/* Full-Screen Scope Selector Overlay */}
+{/* Full-Screen Scope Selector Overlay */}
         <ScopeSelectorOverlay
           isOpen={isScopeOpen}
           onClose={handleCloseScope}
           ranges={ranges}
           setRanges={setRanges}
+          searchTerm={searchTerm}
+          onRunSearch={handleSearch}
           t={t}
           lang={lang}
         />

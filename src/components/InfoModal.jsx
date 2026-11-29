@@ -8,6 +8,7 @@ function InfoModal({ isOpen, onClose, t, lang }) {
   if (!isOpen) return null;
 
   const isRTL = lang === 'he' || lang === 'fa';
+  const isHe = lang === 'he';
 
   const modes = [
     { title: t('exact'), desc: t('infoExactDesc'), badgeColor: '#7dd3fc', badgeBg: 'rgba(56, 189, 248, 0.14)', border: 'rgba(56, 189, 248, 0.35)' },
@@ -18,31 +19,25 @@ function InfoModal({ isOpen, onClose, t, lang }) {
     { title: t('els'), desc: t('infoElsDesc'), badgeColor: '#c4b5fd', badgeBg: 'rgba(167, 139, 250, 0.14)', border: 'rgba(167, 139, 250, 0.35)' }
   ];
 
-  const contactTitle =
-    t('infoContactTitle') !== 'infoContactTitle'
-      ? t('infoContactTitle')
-      : lang === 'he'
-      ? 'הערות ורעיונות חדשים'
-      : lang === 'fa'
-      ? 'نظرات و ایده‌های جدید'
-      : 'Comments & New Ideas';
+  const contactTitle = isHe
+    ? 'הערות ורעיונות חדשים'
+    : lang === 'fa'
+    ? 'نظرات و ایده‌های جدید'
+    : 'Comments & New Ideas';
 
-  const contactDesc =
-    t('infoContactDesc') !== 'infoContactDesc'
-      ? t('infoContactDesc')
-      : lang === 'he'
-      ? 'נשמח לשמוע הערות, הצעות לשיפור ורעיונות חדשים:'
-      : lang === 'fa'
-      ? 'خوشحال می‌شویم نظرات، پیشنهادها و ایده‌های جدید شما را دریافت کنیم:'
-      : 'Have comments, feedback, or new ideas? Reach out to us:';
+  const contactDesc = isHe
+    ? 'נשמח לשמוע הערות, הצעות לשיפור ורעיונות חדשים:'
+    : lang === 'fa'
+    ? 'خوشحال می‌شویم نظرات، پیشنهادها و ایده‌های جدید شما را دریافت کنیم:'
+    : 'Have comments, feedback, or new ideas? Reach out to us:';
 
   const copyLabel = copied
-    ? lang === 'he'
+    ? isHe
       ? 'הועתק'
       : lang === 'fa'
       ? 'کپی شد'
       : 'Copied'
-    : lang === 'he'
+    : isHe
     ? 'העתק'
     : lang === 'fa'
     ? 'کپی'
@@ -71,7 +66,7 @@ function InfoModal({ isOpen, onClose, t, lang }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '16px'
+        padding: '14px'
       }}
     >
       <div
@@ -79,23 +74,24 @@ function InfoModal({ isOpen, onClose, t, lang }) {
         style={{
           width: '100%',
           maxWidth: '540px',
-          maxHeight: '86vh',
-          overflowY: 'auto',
+          maxHeight: '88vh',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
           backgroundColor: '#0d1424',
           borderRadius: '16px',
           border: '1px solid rgba(56, 189, 248, 0.35)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.75)',
-          padding: '22px 24px'
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.75)'
         }}
       >
-        {/* Header */}
+        {/* Pinned Header */}
         <div
           style={{
+            flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingBottom: '14px',
-            marginBottom: '14px',
+            padding: '16px 20px 13px 20px',
             borderBottom: '1px solid rgba(30, 41, 59, 0.95)'
           }}
         >
@@ -121,7 +117,13 @@ function InfoModal({ isOpen, onClose, t, lang }) {
               </svg>
             </div>
             <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#f1f5f9' }}>
-              {t('infoTitle')}
+              {isHe ? (
+                <>
+                  אודות <strong style={{ fontWeight: '900', color: '#ffffff' }}>אורות</strong>
+                </>
+              ) : (
+                t('infoTitle')
+              )}
             </h3>
           </div>
 
@@ -149,96 +151,117 @@ function InfoModal({ isOpen, onClose, t, lang }) {
           </button>
         </div>
 
-        {/* Intro */}
-        <p style={{ margin: '0 0 16px 0', fontSize: '14px', lineHeight: '1.65', color: '#cbd5e1' }}>
-          {t('infoIntro')}
-        </p>
-
-        {/* Search Modes */}
+        {/* Scrollable Body */}
         <div
           style={{
-            fontSize: '11px',
-            fontWeight: '700',
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-            color: '#94a3b8',
-            marginBottom: '10px'
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            padding: '14px 20px'
           }}
         >
-          {t('infoModesTitle')}
-        </div>
+          {/* Intro */}
+          <p style={{ margin: '0 0 14px 0', fontSize: '13.5px', lineHeight: '1.6', color: '#cbd5e1' }}>
+            {isHe ? (
+              <>
+                <strong style={{ fontWeight: '800', color: '#ffffff' }}>אורות</strong> הוא מנוע מחקר וניתוח לטקסט המקראי, המשלב השוואת מונחים, חקר שורשים, ראשי וסופי תיבות, גימטריה ודילוגי אותיות.
+              </>
+            ) : (
+              t('infoIntro')
+            )}
+          </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
-          {modes.map((m) => (
-            <div
-              key={m.title}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px',
-                padding: '10px 12px',
-                borderRadius: '10px',
-                backgroundColor: '#090e1a',
-                border: '1px solid rgba(30, 41, 59, 0.95)'
-              }}
-            >
-              <span
+          {/* Search Modes */}
+          <div
+            style={{
+              fontSize: '11px',
+              fontWeight: '700',
+              textTransform: 'uppercase',
+              letterSpacing: '0.5px',
+              color: '#94a3b8',
+              marginBottom: '8px'
+            }}
+          >
+            {t('infoModesTitle')}
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginBottom: '12px' }}>
+            {modes.map((m) => (
+              <div
+                key={m.title}
                 style={{
-                  fontSize: '11px',
-                  fontWeight: '700',
-                  padding: '3px 8px',
-                  borderRadius: '6px',
-                  backgroundColor: m.badgeBg,
-                  color: m.badgeColor,
-                  border: `1px solid ${m.border}`,
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                  marginTop: '1px'
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '10px',
+                  padding: '8px 11px',
+                  borderRadius: '10px',
+                  backgroundColor: '#090e1a',
+                  border: '1px solid rgba(30, 41, 59, 0.95)'
                 }}
               >
-                {m.title}
-              </span>
-              <span style={{ fontSize: '13px', lineHeight: '1.55', color: '#cbd5e1' }}>
-                {m.desc}
-              </span>
-            </div>
-          ))}
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: m.badgeBg,
+                    color: m.badgeColor,
+                    border: `1px solid ${m.border}`,
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    marginTop: '1px'
+                  }}
+                >
+                  {m.title}
+                </span>
+                <span style={{ fontSize: '12.5px', lineHeight: '1.5', color: '#cbd5e1' }}>
+                  {m.desc}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Tip Banner */}
+          <div
+            style={{
+              padding: '10px 12px',
+              borderRadius: '10px',
+              backgroundColor: 'rgba(251, 191, 36, 0.12)',
+              border: '1px solid rgba(251, 191, 36, 0.35)',
+              color: '#fde68a',
+              fontSize: '12.5px',
+              lineHeight: '1.5',
+              fontWeight: '500'
+            }}
+          >
+            {isHe ? (
+              <>
+                טיפ: לחצו על כל עמודה בגרף לצפייה בפסוקים המלאים למטה, או על סמל <strong style={{ fontWeight: '800', color: '#ffffff' }}>אורות</strong> לחזרה למסך הפתיחה.
+              </>
+            ) : (
+              t('infoTip')
+            )}
+          </div>
         </div>
 
-        {/* Tip Banner */}
+        {/* Always-Visible Pinned Contact Footer */}
         <div
           style={{
-            padding: '11px 14px',
-            borderRadius: '10px',
-            backgroundColor: 'rgba(251, 191, 36, 0.12)',
-            border: '1px solid rgba(251, 191, 36, 0.35)',
-            color: '#fde68a',
-            fontSize: '13px',
-            lineHeight: '1.55',
-            fontWeight: '500',
-            marginBottom: '14px'
-          }}
-        >
-          {t('infoTip')}
-        </div>
-
-        {/* Contact & Ideas Card */}
-        <div
-          style={{
-            padding: '13px 14px',
-            borderRadius: '12px',
+            flexShrink: 0,
+            padding: '12px 20px 15px 20px',
             backgroundColor: '#090e1a',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
+            borderTop: '1px solid rgba(56, 189, 248, 0.28)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '9px'
+            gap: '7px'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span
               style={{
-                width: '24px',
-                height: '24px',
+                width: '22px',
+                height: '22px',
                 borderRadius: '6px',
                 backgroundColor: 'rgba(56, 189, 248, 0.14)',
                 border: '1px solid rgba(56, 189, 248, 0.35)',
@@ -249,7 +272,7 @@ function InfoModal({ isOpen, onClose, t, lang }) {
                 flexShrink: 0
               }}
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
@@ -259,7 +282,7 @@ function InfoModal({ isOpen, onClose, t, lang }) {
             </span>
           </div>
 
-          <p style={{ margin: 0, fontSize: '12.5px', lineHeight: '1.5', color: '#94a3b8' }}>
+          <p style={{ margin: 0, fontSize: '12px', lineHeight: '1.45', color: '#94a3b8' }}>
             {contactDesc}
           </p>
 
@@ -270,21 +293,22 @@ function InfoModal({ isOpen, onClose, t, lang }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '8px',
-              flexWrap: 'wrap',
-              padding: '8px 11px',
+              padding: '7px 10px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(15, 23, 42, 0.9)',
-              border: '1px solid rgba(51, 65, 85, 0.75)'
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              border: '1px solid rgba(51, 65, 85, 0.8)'
             }}
           >
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               style={{
                 color: '#7dd3fc',
-                fontSize: '13px',
+                fontSize: '12.5px',
                 fontWeight: '600',
                 textDecoration: 'none',
-                wordBreak: 'break-all'
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
               }}
             >
               {CONTACT_EMAIL}
