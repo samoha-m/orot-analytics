@@ -78,6 +78,7 @@ function InfoModal({ isOpen, onClose, t, lang }) {
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
+          textAlign: isRTL ? 'right' : 'left',
           backgroundColor: '#0d1424',
           borderRadius: '16px',
           border: '1px solid rgba(56, 189, 248, 0.35)',
@@ -116,10 +117,18 @@ function InfoModal({ isOpen, onClose, t, lang }) {
                 <line x1="12" y1="8" x2="12.01" y2="8" />
               </svg>
             </div>
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#f1f5f9' }}>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: '18px',
+                fontWeight: '700',
+                lineHeight: '1.3',
+                color: '#f1f5f9'
+              }}
+            >
               {isHe ? (
                 <>
-                  אודות <strong style={{ fontWeight: '900', color: '#ffffff' }}>אורות</strong>
+                  אודות <strong style={{ fontWeight: '800', color: '#ffffff' }}>אורות</strong>
                 </>
               ) : (
                 t('infoTitle')
